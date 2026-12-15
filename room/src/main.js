@@ -1,3 +1,4 @@
+import { arrangeStudy } from './study-layout.js';
 import './terminal.js';
 import { createIvy } from './window-ivy.js';
 import { captureSeat } from './seated-view.js';
@@ -796,6 +797,7 @@ readRoomAsset(roomUrl, compressedRoomUrl, (event) => {
       frameLoop?.pause();
       MeshoptDecoder.useWorkers(0);
       roomModel = gltf.scene;
+      arrangeStudy(roomModel);
       roomModel.traverse((object) => {
         if (object.isLight) {
           object.visible = false;
