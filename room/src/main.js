@@ -932,9 +932,6 @@ readRoomAsset(roomUrl, compressedRoomUrl, (event) => {
       canvas.setAttribute('aria-busy', 'false');
       enterDesktopButton.disabled = false;
       progress.value = 100;
-      loading.classList.add('loaded');
-      document.body.classList.add('room-ready');
-      status.textContent = 'The room is ready. Explore the room, or open the computer.';
       if (!document.hidden) frameLoop?.resume();
       invalidate();
     } catch (error) { showRoomError(error); }
@@ -1213,6 +1210,12 @@ function animate(now, dt) {
     });
     camera.layers.mask = savedLayers;
     if (roomReady) renderer.shadowMap.autoUpdate = false;
+    // Keep the loading screen opaque until the first complete view is drawn.
+    if (roomReady && !loading.classList.contains('loaded')) {
+      loading.classList.add('loaded');
+      document.body.classList.add('room-ready');
+      status.textContent = 'The room is ready. Explore the room, or open the computer.';
+    }
     needsRender = false;
   }
   return moving || (!seated && motionQuality.settling);
