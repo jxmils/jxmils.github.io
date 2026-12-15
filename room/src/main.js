@@ -780,7 +780,7 @@ function showRoomError(err) {
   console.error('GLB load/callback failed:', err);
   frameLoop?.pause();
   canvas.setAttribute('aria-busy', 'false');
-  loadingMessage.textContent = 'The room couldn’t load. Try again, or read my profile below.';
+  loadingMessage.textContent = 'The room couldn’t load.';
   progress.hidden = true;
   document.querySelector('#retry-room').hidden = false;
 }
@@ -790,7 +790,6 @@ readRoomAsset(roomUrl, compressedRoomUrl, (event) => {
   if (event.lengthComputable && event.total) {
     const percent = Math.min(70, Math.round(event.loaded / event.total * 70));
     if (progress.value !== percent) progress.value = percent;
-    if (loadingMessage.textContent !== 'Loading the study…') loadingMessage.textContent = 'Loading the study…';
   }
 }).then(bytes => roomLoader.parseAsync(bytes, '')).then(
   async (gltf) => {
@@ -916,12 +915,10 @@ readRoomAsset(roomUrl, compressedRoomUrl, (event) => {
       roomModel.updateMatrixWorld(true);
       roomModel.traverse(object => { object.matrixAutoUpdate = false; object.matrixWorldAutoUpdate = false; });
       progress.value = 83;
-      loadingMessage.textContent = 'Preparing a smooth first look…';
       await compileRoomLayers(renderer, scene, camera);
       exteriorRendered = false;
       renderer.shadowMap.autoUpdate = true;
       renderer.shadowMap.needsUpdate = true;
-      loadingMessage.textContent = 'Lighting the study…';
       seat = await captureSeat(renderer,camera,coarsePointer.matches,drawRoom,
         fraction => { progress.value = 85 + Math.round(fraction*14); });
       if (seat && windowBounds) {
@@ -1229,6 +1226,6 @@ canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
   roomReady=false; controls.enabled=false;
   loading.classList.remove('loaded');
-  loadingMessage.textContent='The room paused. Reload it, or read my profile below.';
+  loadingMessage.textContent='The connection to the graphics device was lost.';
   progress.hidden=true; document.querySelector('#retry-room').hidden=false;
 });

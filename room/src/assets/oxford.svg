@@ -1,83 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1536" height="1576" viewBox="0 0 768 788">
-  <title>Oxford — Engineering Science · Scalable AI Systems</title>
-  <defs>
-    <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#102238"/><stop offset=".43" stop-color="#194057"/>
-      <stop offset=".81" stop-color="#45878a"/><stop offset="1" stop-color="#f2b773"/>
-    </linearGradient>
-    <linearGradient id="sun" x2="0" y2="1">
-      <stop stop-color="#ffe09a"/><stop offset="1" stop-color="#ea7d45"/>
-    </linearGradient>
-    <path id="star" d="M0-10 2-2 9 0 2 2 0 10 -2 2 -9 0 -2-2Z" fill="#ffe8ae"/>
-    <g id="spire" fill="#162d41">
-      <path d="M-27 0v-111h5v-28l5 32L0-225l17 118 5-32v28h5V0Z"/>
-      <path d="M0-198v88h-13Z" fill="#39626a"/>
-      <path d="M-30-107h60M-30-70h60" stroke="#da9657" stroke-width="4"/>
-      <path d="M-14-78v-14l3-6 3 6v14m5 0v-14l3-6 3 6v14m5 0v-14l3-6 3 6v14" fill="#efbc71"/>
-    </g>
-    <g id="tower" fill="#1f4255">
-      <path d="M0 0v-118l4-30 4 30h10v-9h10v9h10v-9h10v9h10l4-30 4 30V0Z"/>
-      <path d="M8-108h50M8-72h50" stroke="#dda162" stroke-width="4"/>
-      <path d="M16-80v-17l5-6 5 6v17m12 0v-17l5-6 5 6v17" fill="#ffdf92"/>
-    </g>
-    <g id="bay">
-      <path d="M-20 0v-51a20 20 0 0 1 40 0V0Z" fill="#13293c"/>
-      <path d="M-11-5v-44a11 11 0 0 1 22 0v44Z" fill="#f5bc6b"/>
-      <path d="M0-60v57m-12-43h24m-24 20h24" stroke="#25394a" stroke-width="4"/>
-      <path d="M-27 0v-82h-13V0Z" fill="#ffdfa1"/>
-      <path d="M-43-81h20m-20 77h20" stroke="#a16a48" stroke-width="5"/>
-    </g>
-    <g id="traces" stroke="#f8bd6e" stroke-width="4" fill="none" stroke-linejoin="round">
-      <path d="M368 569v60l-28 28v25m-8-113v42l-33 33h-70l-26 26h-81m173-101v31l-22 22h-63l-32 32H71m187-85v25l-11 11h-46l-31 31h-47l-27-27H55"/>
-      <g fill="#ffd689" stroke="none">
-        <circle cx="340" cy="682" r="7"/><circle cx="122" cy="670" r="7"/>
-        <circle cx="71" cy="654" r="7"/><circle cx="55" cy="609" r="7"/>
-      </g>
-    </g>
-  </defs>
-  <path fill="#102238" d="M0 0h768v788H0z"/>
-  <path fill="url(#sky)" d="M21 21h726v559H21z"/>
-  <g text-anchor="middle" fill="#ffedc3">
-    <text x="390" y="125" font-family="Georgia,serif" font-size="106" font-weight="bold" letter-spacing="12">OXFORD</text>
-    <text x="386" y="176" font-family="Arial,sans-serif" font-size="27" font-weight="bold" letter-spacing="6">ENGINEERING SCIENCE</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1576" viewBox="0 0 768 788">
+  <title>Richard Feynman — What I cannot create, I do not understand.</title>
+  <!-- Feynman's final blackboard, Caltech Archives. -->
+  <rect width="768" height="788" fill="#f6e9cd"/>
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#142b39">
+    <text x="60" y="193" font-size="108" letter-spacing="-4" textLength="635" lengthAdjust="spacingAndGlyphs">What I cannot</text>
+    <text x="58" y="310" font-size="134" font-style="italic" fill="#9c4128" textLength="385" lengthAdjust="spacingAndGlyphs">create,</text>
+    <text x="60" y="453" font-size="108" letter-spacing="-4" textLength="350" lengthAdjust="spacingAndGlyphs">I do not</text>
+    <text x="56" y="575" font-size="125" font-style="italic" letter-spacing="-4" fill="#9c4128" textLength="631" lengthAdjust="spacingAndGlyphs">understand.</text>
   </g>
-  <g stroke="#eebe76" stroke-width="2"><path d="M53 165h89m484 0h89"/></g>
-  <circle cx="384" cy="407" r="177" fill="url(#sun)"/>
-  <circle cx="384" cy="407" r="189" fill="none" stroke="#f7ca7d" stroke-width="2"/>
-  <use xlink:href="#star" x="87" y="274"/><use xlink:href="#star" x="183" y="340"/>
-  <use xlink:href="#star" x="595" y="288"/><use xlink:href="#star" x="668" y="231"/>
-  <use xlink:href="#star" x="270" y="221"/>
-  <path d="M40 366h109m-35-11h100m327 5h173m-91-11h84M91 421h214m241-22h130" stroke="#8ec2b9" stroke-width="3"/>
-  <path fill="#295063" d="M22 583v-84l51-31 60 12 75-34 61 54h230l52-46 40 24 17-12 62 32 38-35 38 26v94Z"/>
-  <use xlink:href="#spire" x="138" y="538"/><use xlink:href="#tower" x="46" y="586"/>
-  <use xlink:href="#tower" x="535" y="574"/><use xlink:href="#spire" x="644" y="555"/>
-  <path fill="#12293c" d="M21 512h101l31-22 18 15 26-23 46 30h276l75-15 11 19 71-32 23 18 47-29v117H21Z"/>
-  <g stroke="#ffcf84" stroke-width="14" stroke-dasharray="8 14">
-    <path d="M40 537h193m305 0h189M61 562h140m356 0h155"/>
-  </g>
-  <!-- Lantern, ribbed copper dome, drum and portico -->
-  <path d="M384 207v53" stroke="#142b40" stroke-width="5"/>
-  <circle cx="384" cy="215" r="6" fill="#ffd995"/>
-  <path d="M359 303v-47l25-19 25 19v47Z" fill="#193645"/>
-  <path d="M370 267v23m14-23v23m14-23v23" stroke="#ffd98a" stroke-width="7"/>
-  <path d="M354 258h60m-68 39h76" stroke="#16283a" stroke-width="8"/>
-  <path d="M247 428q3-103 111-128h52q108 25 111 128Z" fill="#12273a"/>
-  <path d="M263 421q8-92 95-114h42q62 34 59 114Z" fill="#367278"/>
-  <path d="M310 421q9-85 54-114m-3 114 13-114m36 114-18-114m65 114q-2-80-56-114m101 114q-9-86-91-114" fill="none" stroke="#142e41" stroke-width="7"/>
-  <path d="M249 417h270v50H249z" fill="#c88650"/>
-  <path d="M258 444h252" stroke="#1d3440" stroke-width="29" stroke-dasharray="11 16"/>
-  <path d="M226 460h316v129H226Z" fill="#c88952"/>
-  <path d="M226 460h110v129H226Z" fill="#e8b976"/>
-  <path d="M442 460h100v129H442Z" fill="#976447"/>
-  <use xlink:href="#bay" transform="translate(260 575) scale(.62 1)"/>
-  <use xlink:href="#bay" transform="translate(311 575) scale(.91 1)"/>
-  <use xlink:href="#bay" transform="translate(384 575) scale(1.22 1)"/>
-  <use xlink:href="#bay" transform="translate(457 575) scale(.91 1)"/>
-  <use xlink:href="#bay" transform="translate(508 575) scale(.62 1)"/>
-  <path d="M526 492h9v85h-9Z" fill="#e7ac65"/>
-  <path d="M242 421h284m-307 45h330m-318 18h306m-321 94h336" stroke="#17293c" stroke-width="14"/>
-  <path d="M242 415h284m-307 45h330m-318 18h306m-321 94h336" stroke="#ffdd9c" stroke-width="6"/>
-  <use xlink:href="#traces"/><use xlink:href="#traces" transform="translate(768) scale(-1 1)"/>
-  <text x="386" y="744" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="bold" letter-spacing="5" fill="#ffedc3">SCALABLE AI SYSTEMS</text>
-  <path fill="none" stroke="#f0bf73" stroke-width="4" d="M21 21h726v746H21z"/>
+  <path d="M65 650H703" stroke="#142b39" stroke-width="3"/>
+  <text x="64" y="714" font-family="Arial, sans-serif" font-size="33" font-weight="bold" letter-spacing="5" fill="#142b39">RICHARD FEYNMAN</text>
 </svg>
