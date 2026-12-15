@@ -57,7 +57,7 @@ export function finishStudy(root, scene) {
       halo.scale.setScalar(size);
       scene.add(halo);
     }
-    if(/^(DeskPlantPot|DeskSidePot|DeskPothosPot|HeadsetStandBase|BearPlush|RadcamMini|CoffeeMug|PenCup|DeskLampBase|MonitorBase|SpeakerLeft|SpeakerRight|MonitorRiserSupport[LR])$/.test(o.name)){
+    if(/^(DeskPlantPot|DeskSidePot|DeskPothosPot|DeskFigure[01]|HeadsetStandBase|BearPlush|RadcamMini|CoffeeMug|PenCup|DeskLampBase|MonitorBase|SpeakerLeft|SpeakerRight|MonitorRiserSupport[LR])$/.test(o.name)){
       const box=new THREE.Box3().setFromObject(o);
       const span=box.getSize(new THREE.Vector3());
       const contact=new THREE.Mesh(plane,shadow);

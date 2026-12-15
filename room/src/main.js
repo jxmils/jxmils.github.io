@@ -1,3 +1,4 @@
+import { hangOxfordPrint } from './oxford-print.js';
 import { arrangeStudy } from './study-layout.js';
 import './terminal.js';
 import { createIvy } from './window-ivy.js';
@@ -798,6 +799,7 @@ readRoomAsset(roomUrl, compressedRoomUrl, (event) => {
       MeshoptDecoder.useWorkers(0);
       roomModel = gltf.scene;
       arrangeStudy(roomModel);
+      await hangOxfordPrint(roomModel);
       roomModel.traverse((object) => {
         if (object.isLight) {
           object.visible = false;

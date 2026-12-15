@@ -49,8 +49,13 @@ const wall = [
   'Poster(?!.*Imagination)', 'LabNote', 'Pegboard(PlantPot|Leaf)', 'Pegboard(Frame|Print|Sketch)',
   'LibraryWarmStrip',
 ];
+const sideWall = [
+  'ArchOdysseusShelf$', 'ArchOdysseusShelfBracket', 'ArchOdysseusBook',
+  'ArchOdysseusArmillary', 'TopologyWallPrint', 'OriginQuotePrint', 'ArchOdysseusArcher',
+  'ArchRightWallPlaster',
+];
 const tolerance = .0001;
-for (const [name, groups] of [['desk', props], ['shelf', shelf], ['back wall', wall]]) {
+for (const [name, groups] of [['desk', props], ['shelf', shelf], ['back wall', wall], ['side wall', sideWall]]) {
   test(name + ' props have independent space', () => {
     const boxes = groups.map(bounds);
     for (const [i, box] of boxes.entries()) {
@@ -71,7 +76,7 @@ test('desk props rest on their supports and stay inside the desk', () => {
     }
     let floor = desk.max.y;
     if (/^(Keyboard|Mouse|Notepad|DeskPen)/.test(prop)) floor = bounds('DeskMat$').max.y;
-    if (/^(DeskFigure|Speaker|Monitor\()/.test(prop)) floor = bounds('MonitorRiser$').max.y;
+    if (/^(Speaker|Monitor\()/.test(prop)) floor = bounds('MonitorRiser$').max.y;
     if (prop.startsWith('DeskVase')) floor = bounds('DeskBook').max.y;
     if (prop === 'MonitorRiser$') floor = bounds('MonitorRiserSupportL').max.y;
     assert.ok(Math.abs(box.min.y - floor) < .00025, prop + ' is off its support');
@@ -105,3 +110,27 @@ function checkDrape(plant, support, axis) {
     }
   }
 }
+
+test('both desk figures appear completely below the bezel from the chair', () => {
+  // Compare ray slopes in the vertical plane. Looking around and zooming
+  // change the visible portion of the room but keep the same eye position.
+  const eye = scene.getObjectByName('Camera').getWorldPosition(new Vector3());
+  const bezel = bounds('MonitorBody');
+  const bottom = (bezel.min.y - eye.y) / (bezel.min.z - eye.z);
+  for (const name of ['DeskFigure0', 'DeskFigure1']) {
+    const figure = bounds(name);
+    const top = (figure.max.y - eye.y) / (figure.max.z - eye.z);
+    assert.ok(top + .025 < bottom, name + ' crosses the bezel from the chair');
+  }
+});
+
+test('the enlarged books and armillary base sit on the side shelf', () => {
+  const board = bounds('ArchOdysseusShelf$');
+  for (const prop of ['ArchOdysseusBook', 'ArchOdysseusArmillaryBase']) {
+    const box = bounds(prop);
+    assert.ok(Math.abs(box.min.y - board.max.y) < tolerance, prop);
+    for (const axis of ['x', 'z']) {
+      assert.ok(box.min[axis] >= board.min[axis] && box.max[axis] <= board.max[axis], prop);
+    }
+  }
+});

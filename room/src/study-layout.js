@@ -35,8 +35,9 @@ export function arrangeStudy(root) {
   seam.position.set(-.466, mat + .029, -.182);
   place(/^Notepad/, .356, mat, -.155, .81);
   place(/^DeskPen$/, .346, mat, -.334);
-  place(/^DeskFigure0/, .482, riser, .265);
-  place(/^DeskFigure1/, -.482, riser, .265);
+  // Leave the sightline to the entire bezel clear, including during zoom.
+  place(/^DeskFigure0/, .568, desk, .125, .87);
+  place(/^DeskFigure1/, -.584, desk, .126);
   place(/^SpeakerLeft/, .666, riser, .395);
   place(/^SpeakerRight/, -.666, riser, .395);
   place(/^MonitorWebcam/, 0, bounds([part('MonitorBody')]).max.y, .44);
@@ -89,6 +90,32 @@ export function arrangeStudy(root) {
   place(/^RadcamMini/, -1.53, desk, -.003, .9);
   place(/^DeskPaper/, -.95, desk, -.411, .83);
   place(/^PersonalDetailNewton/, -1.395, desk, -.426, .9);
+
+  // Extend the side shelf along the wall and out from it. The ring of the
+  // armillary needs more depth than the books to clear the plaster.
+  const side = part('ArchOdysseusShelf');
+  side.scale.x *= 1.91;
+  side.scale.z *= 1.33;
+  const sideTop = place(/^ArchOdysseusShelf$/, -3.634, 2.475, -.597);
+  for (const bracket of select(/^ArchOdysseusShelfBracket/)) {
+    bracket.position.y += .22;
+    bracket.position.z = bracket.position.z > -1 ? .222 : -1.414;
+  }
+  place(/^ArchOdysseusBook/, -3.578, sideTop, -.064, 1.75);
+  for (const title of select(/^ArchOdysseusBookTitle/)) {
+    title.rotateOnWorldAxis(new Vector3(1, 0, 0), Math.PI / 2);
+    title.position.y = sideTop + .3;
+    title.scale.multiplyScalar(2.65);
+  }
+  place(/^ArchOdysseusArmillary/, -3.607, sideTop, -1.03, 1.58);
+  place(/^TopologyWallPrint/, -3.871, 1.475, -.214, 1.36);
+  place(/^OriginQuotePrint/, -3.871, 1.554, -1.219, 1.26);
+  part('OriginQuotePrintPaper').scale.multiplyScalar(1.13);
+  part('OriginQuotePrintText').scale.multiplyScalar(1.76);
+
+  place(/^ArchPersonalDPhilLabel$/, 3.784, 1.04, 1.94, 1.39);
+  place(/^ArchPersonalARIA$/, 3.784, .96, 1.94, 1.62);
+  part('TopologyWallPrintImage').scale.multiplyScalar(1.12);
 
   const shelf = bounds([part('ArchPersonalMemoryShelf')]);
   const top = shelf.max.y;
