@@ -225,3 +225,75 @@
   .portfolio-identity { font-size: 17px; }
 }
 .standalone-portfolio .portfolio-terminal { height: calc(100dvh - 165px); min-height: 320px; }
+
+/* Midnight blue, parchment and brass carry the study into the computer. */
+.portfolio-panel, .standalone-portfolio {
+  --ink:#f6efe3; --muted:#c0c9cf; --line:#c2d4df26;
+  --paper:#1a232c; --brass:#e6c48e;
+  color:var(--ink); background:var(--paper);
+}
+.desktop .monitor-frame {
+  border-radius:15px; box-shadow:0 16px 54px #0007, 0 0 0 1px #ddc8aa50;
+  overflow:hidden;
+}
+.desktop .monitor-glass, .desktop .desktop-stage { background:#1a232c; }
+.portfolio-toolbar { background:#141c24; border-bottom:1px solid #d4dfe323; }
+.portfolio-identity,.page-header>a:first-child {
+  font:normal 24px/1.3 Georgia,serif; letter-spacing:-.035em; color:#fff1d9;
+}
+.portfolio-toolbar .dock-item { color:#c5cdd0; font-size:13px; }
+.portfolio-toolbar .dock-item.active { color:#f0d19d; border-bottom-color:#dfb878; }
+.desktop #close-computer,.view-toggle {
+  border:1px solid #b8c8d04a; color:#f8ebd4; border-radius:6px; font-size:12px; min-height:36px;
+}
+.desktop #close-computer:hover,.view-toggle:hover { background:#f7d49b12; }
+.portfolio-panel h1,.portfolio-panel h2.section-heading,.personal-note h2 {
+  font-family:Georgia,serif; font-weight:400; letter-spacing:-.038em; text-wrap:balance;
+}
+.portfolio-panel h1 { font-size:clamp(40px,4.2vw,66px); line-height:1.08; max-width:14ch; margin-bottom:22px; }
+.portfolio-panel h2.section-heading { font-size:clamp(36px,3.6vw,52px); }
+.portfolio-panel .hero-description { line-height:1.65; max-width:40ch; text-wrap:pretty; }
+.hero-copy::before { content:""; display:block; width:44px; height:2px; background:var(--brass); margin-bottom:27px; }
+.portfolio-hero { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:clamp(40px,7vw,120px); max-width:1230px; margin:auto; }
+.portrait img { object-position:50% 18%; border-radius:10px; }
+.portfolio-panel .primary-link { background:var(--brass); color:#15202a; border-radius:6px; padding:12px 21px; }
+.portfolio-panel .primary-link::after { content:'↗'; margin-left:17px; }
+.portfolio-panel .primary-link:hover { background:#f7dbaf; }
+.research-rows article>span,.career-date,.education-list small,.contact-list span,.toolkit dt { color:var(--brass); }
+.research-note { border-left-color:var(--brass); }
+.research-rows p,.career-row p,.project-grid p,.contact-list a { font-size:15px; }
+.desktop .portfolio-panel:not(.hidden) { animation:page-in .26s ease-out both; }
+@keyframes page-in { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+@media(max-width:1190px){
+  .portfolio-toolbar .dock { gap:14px; }
+  .portfolio-toolbar .dock-item { font-size:12px; }
+  .portfolio-identity { font-size:20px; }
+}
+@media(max-width:600px){
+  .desktop .monitor-frame { border-radius:0; }
+  .portfolio-hero { grid-template-columns:minmax(0,1fr); gap:26px; }
+  .hero-copy::before { display:none; }
+  .portrait img { height:clamp(200px,36dvh,330px); object-position:center 23%; }
+  .portfolio-panel h1 { font-size:35px; max-width:none; margin-bottom:13px; }
+  .portfolio-toolbar .dock { gap:14px; }
+  .portfolio-toolbar .dock-item { font-size:12px; }
+  .desktop #close-computer,.view-toggle { font-size:11px; padding:8px; }
+  .portfolio-identity { font-size:18px; }
+  .portfolio-toolbar { padding:0 14px; column-gap:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .desktop .portfolio-panel:not(.hidden),.standalone-portfolio * { animation:none; transition:none; }
+}
+/* Two balanced lines keep all six sections reachable on narrow screens. */
+@media(max-width:600px){
+  .desktop:not(.terminal-mode) .monitor-glass { grid-template-rows:140px minmax(0,1fr); }
+  .portfolio-toolbar { grid-template-rows:58px 82px; }
+  .portfolio-toolbar .dock {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,38px);
+    gap:0 4px; align-items:center;
+  }
+  .portfolio-toolbar .dock-item { height:36px; font-size:13px; }
+  .portfolio-toolbar .dock-item.active { background:#e9c89712; border-radius:5px; border-color:transparent; }
+  .desktop.terminal-mode .monitor-glass { grid-template-rows:60px minmax(0,1fr); }
+  .portfolio-toolbar .portfolio-identity { font-size:clamp(15px,4.6vw,18px); }
+}

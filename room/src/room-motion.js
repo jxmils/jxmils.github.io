@@ -61,3 +61,34 @@ export function pointerLook(clientX, clientY, rect) {
     y: followInput(1 - (clientY - rect.top) / Math.max(1, rect.height) * 2) * .25,
   };
 }
+
+// Reveal the desktop while the last part of the camera move is still visible.
+// Reversing halfway through must start at the exact opacity on screen.
+export function desktopReveal(progress, from, to) {
+  const phase = to === 1 ? (progress - .60) / .40 : progress / .42;
+  const t = Math.min(1, Math.max(0, phase));
+  return from + (to - from) * t * t * (3 - 2 * t);
+}
+
+// A shifted lens can frame the monitor head-on from the seated position.
+// Shift is expressed as a fraction of the half-frame at unit magnification.
+export function screenLens(eye, centre, size, fov, aspect) {
+  const depth = centre.z - eye.z;
+  const halfHeight = depth * Math.tan(fov * Math.PI / 360);
+  const halfWidth = halfHeight * aspect;
+  return {
+    zoom: Math.max(1, Math.min(2 * halfHeight / size.y, 2 * halfWidth / size.x) * .94),
+    shiftX: (eye.x - centre.x) / halfWidth,
+    shiftY: (centre.y - eye.y) / halfHeight,
+  };
+}
+
+// A second swipe starts at the current view even when the finger lands near
+// an edge. Keep the same angular bounds as desktop pointer-following.
+export function dragLook(origin, x, y, bounds) {
+  const clamp = (v, limit) => Math.max(-limit,Math.min(limit,v));
+  return {
+    x: clamp(origin.lookX + 1.65*(x-origin.x)/Math.max(1,bounds.width),1),
+    y: clamp(origin.lookY - .58*(y-origin.y)/Math.max(1,bounds.height),.25),
+  };
+}

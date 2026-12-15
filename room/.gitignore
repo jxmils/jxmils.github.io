@@ -4,3 +4,5 @@ public/models/room.glb
 .DS_Store
 *.bak
 src/assets/room.glb.gz
+src/assets/study.glb
+src/assets/study.glb.gz

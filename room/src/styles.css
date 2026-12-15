@@ -543,3 +543,69 @@ body.monitor-hover #room-canvas { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .hud button, .profile-shortcut, #close-computer { transition: none; }
 }
+
+/* Keep the room edge to edge. Only the top edge needs contrast for the HUD. */
+.hud {
+  top: max(24px,env(safe-area-inset-top));
+  left: max(32px,env(safe-area-inset-left));
+  right: max(32px,env(safe-area-inset-right));
+  align-items: center;
+  gap: 20px;
+}
+.hud::before {
+  content:""; position:fixed; inset:0 0 auto; height:150px; z-index:-1;
+  background:linear-gradient(180deg,rgb(6 11 17 / .74),transparent);
+  pointer-events:none;
+}
+.hud .identity { background:none; padding:0; backdrop-filter:none; gap:5px; }
+.hud strong { font: normal 25px/1.1 Georgia,serif; letter-spacing:-.04em; color:#fff7e6; }
+.hud .identity span { font-size:10px; text-transform:uppercase; letter-spacing:.16em; color:#f3dec0; }
+.hud button,.profile-shortcut { font-weight:500; font-size:13px; letter-spacing:.005em; }
+.hud button {
+  display:inline-flex; gap:14px; align-items:center; border-radius:8px;
+  border:1px solid #f0d09d70; background:#13191ee0; color:#fff4df;
+  box-shadow:0 3px 12px #050b1226; backdrop-filter:blur(12px);
+}
+.hud button::after { content:'↗'; color:#e6bf88; font-size:16px; transition:transform .22s ease; }
+.hud button:hover:not(:disabled) { background:#273039; border-color:#f1d29d; }
+.hud button:hover::after { transform:translate(2px,-2px); }
+.profile-shortcut { padding:0 10px; text-shadow:0 1px 5px #000; }
+.monitor-hint { border-radius:6px; color:#ffedca; background:#13191eef; }
+.room-loading {
+  background:radial-gradient(ellipse at 50% 42%,#273039 0%,#111a21 50%,#0d1319 100%);
+  transition:opacity .53s ease,visibility .53s ease;
+}
+.loading-mark {
+  font:normal 27px/1 Georgia,serif; letter-spacing:-.06em; color:#efce97;
+  height:72px; width:64px; border-radius:50% 50% 4px 4px;
+  border-color:#c7a677ad; outline:1px solid #c7a67759; outline-offset:5px;
+}
+.room-loading h1 { font-size:clamp(31px,4vw,44px); margin:34px 0 15px; letter-spacing:-.04em; }
+.room-loading p { color:#ced1ce; font-size:13px; }
+.room-loading progress { width:min(230px,65vw); height:2px; }
+.loading-profile { color:#d6c5a9; font-size:13px; }
+@media(max-width:600px){
+  .hud { top:max(16px,env(safe-area-inset-top)); left:14px; right:14px; gap:7px; }
+  .hud strong { font-size:20px; }
+  .hud .identity span { font-size:8px; letter-spacing:.11em; }
+  .hud button,.profile-shortcut { padding:0 8px; gap:5px; font-size:11px; }
+  .hud button::after { font-size:13px; }
+}
+@media(max-width:355px){
+  .hud button::after { display:none; }
+  .hud .identity span { letter-spacing:.035em; }
+  .hud button,.profile-shortcut { padding:0 5px; }
+}
+/* The same timeline moves the camera and reveals the computer. */
+.desktop { transition:none; transform:none; }
+.desktop.revealing {
+  visibility:visible; opacity:var(--reveal); pointer-events:none;
+  transform:scale(calc(.94 + .06 * var(--reveal)));
+}
+.entering-study .room-ui { opacity:0; visibility:hidden; }
+#desktop { padding:16px; }
+#desktop .monitor-frame { border:none; }
+@media (max-width:600px) {
+  #desktop { padding:0; }
+  #desktop .monitor-frame { border-radius:0; height:100dvh; }
+}

@@ -1,6 +1,9 @@
 import './terminal.js';
-import roomUrl from './assets/room.glb?url';
-import compressedRoomUrl from './assets/room.glb.gz?url';
+import { createIvy } from './window-ivy.js';
+import { captureSeat } from './seated-view.js';
+import { finishStudy } from './study-light.js';
+import roomUrl from './assets/study.glb?url';
+import compressedRoomUrl from './assets/study.glb.gz?url';
 import { readRoomAsset } from './room-asset.js';
 import { compileRoomLayers } from './room-shaders.js';
 import { MeshoptDecoder } from 'meshoptimizer/decoder';
@@ -9,7 +12,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { prepareStaticRoom } from './scene-performance.js';
-import { zoomDistance, motionProgress, responseAt, dampLook, roomLookAngles, pointerLook } from './room-motion.js';
+import { dragLook, screenLens, desktopReveal, zoomDistance, motionProgress, responseAt, dampLook, roomLookAngles, pointerLook } from './room-motion.js';
 
 import { windowScissor, fitWindowCamera } from './window-render.js';
 import { createFrameLoop, roomPixelRatio, createMotionQuality } from './frame-loop.js';
@@ -25,18 +28,18 @@ const dockItems = document.querySelectorAll('.dock-item[data-window]');
 // the rig can be retuned without hunting through the scene setup below.
 // ---------------------------------------------------------------------------
 const LOOK = {
-  exposure: 1.08,
+  exposure: 1.16,
   background: 0x080b12,
   envIntensity: 0.5,
   key: { color: 0xffdfb8, intensity: 1.15 },
   bounce: { color: 0xd3b291, intensity: 0.18 },
-  coolRim: { color: 0x6d8bd6, intensity: 0.35 },
-  frontFill: { color: 0xe2d4bf, intensity: 0.5 },
-  ambient: { color: 0xa2acbb, intensity: 0.18 },
+  coolRim: { color: 0x8baff1, intensity: 0.63 },
+  frontFill: { color: 0xffdec0, intensity: 0.64 },
+  ambient: { color: 0xb4c4da, intensity: 0.24 },
   hemi: { sky: 0xc2c8d1, ground: 0x79654d, intensity: 0.48 },
-  deskSpot: { color: 0xffc185, intensity: 2.1, angle: 1.05, penumbra: 1.0 },
-  pictureLight: { color: 0xffc98a, intensity: 0.38, distance: 1.7 },
-  screen: { color: 0xcfe0ff, emissive: 0.8, glowIntensity: 0.24, glowDistance: 1.4 },
+  deskSpot: { color: 0xffc684, intensity: 1.48, angle: 1.05, penumbra: 1.0 },
+  pictureLight: { color: 0xffd6a7, intensity: 0.54, distance: 1.7 },
+  screen: { color: 0xb7daff, emissive: 0.95, glowIntensity: 0.48, glowDistance: 1.4 },
 };
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
@@ -113,7 +116,7 @@ keyLight.position.set(3.5, 4.6, 3.2);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
 keyLight.shadow.bias = -0.0006;
-keyLight.shadow.radius = 4;
+keyLight.shadow.radius = 2.5;
 keyLight.shadow.normalBias = 0.006;
 scene.add(keyLight);
 scene.add(keyLight.target);
@@ -141,7 +144,16 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let monitorScreen = null;
 let monitorOutline = null;
-let monitorBaseMaterial = null;
+let seat = null;
+let reveal = 0;
+const screenOverlay = new THREE.Scene();
+let screenGlow, ivy;
+function revealDesktop(value) {
+  if (reveal === value) return;
+  reveal = value;
+  desktop.style.setProperty('--reveal',String(value));
+  desktop.classList.toggle('revealing',value > 0 && value < 1);
+}
 let roomModel = null;
 let windowBounds = null;
 let exteriorRendered = false;
@@ -220,13 +232,15 @@ function setRoomUI(active) {
 function openDesktop() {
   frameLoop?.pause();
   openingComputer = false;
+  document.body.classList.remove('entering-study');
   controls.enabled = false;
   zoomGoal = null;
   desktop.inert = false;
+  revealDesktop(1);
   desktop.classList.add('visible');
   desktop.setAttribute('aria-hidden', 'false');
   setRoomUI(false);
-  enterDesktopButton.textContent = 'Open computer ↗';
+  enterDesktopButton.textContent = 'Open computer';
   enterDesktopButton.disabled = false;
   requestAnimationFrame(() => {
     if (desktop.classList.contains('visible')) document.querySelector('#close-computer').focus({ preventScroll: true });
@@ -234,25 +248,21 @@ function openDesktop() {
   status.textContent = 'Computer open. Press Escape to return to your view.';
 }
 
-desktop.addEventListener('transitionend', (event) => {
-  if (event.target === desktop && event.propertyName === 'opacity'
-    && desktop.classList.contains('visible') && !desktop.contains(document.activeElement)) {
-    document.querySelector('#close-computer').focus({ preventScroll: true });
-  }
-});
-
 function closeDesktop() {
   frameLoop?.resume();
   openingComputer = false;
+  document.body.classList.remove('entering-study');
   desktop.inert = true;
   desktop.classList.remove('visible');
+  desktop.classList.toggle('revealing',reveal > 0);
   desktop.setAttribute('aria-hidden', 'true');
   setRoomUI(true);
-  enterDesktopButton.textContent = 'Open computer ↗';
+  enterDesktopButton.textContent = 'Open computer';
   enterDesktopButton.disabled = false;
   const destination = returnPose ?? homePose;
-  if (destination) flyTo(destination.position, destination.target, 1100, () => {
+  if (destination) flyTo(destination.position, destination.target, 900, () => {
     if (returnView) {
+      camera.zoom = returnView.zoom; camera.updateProjectionMatrix();
       camera.position.copy(returnView.position);
       controls.target.copy(returnView.target);
       panAnchor = returnView.target.clone();
@@ -263,7 +273,7 @@ function closeDesktop() {
     }
     (returnFocus?.isConnected ? returnFocus : enterDesktopButton).focus({ preventScroll: true });
     status.textContent = 'Back in the room.';
-  });
+  }, {zoom: returnView?.zoom ?? 1});
 }
 
 // Flush residual OrbitControls damping without moving the requested pose.
@@ -330,15 +340,16 @@ function cursorViewPose() {
   const baseHeading = Math.atan2(forward.x, forward.z);
   // The scene is a three-wall room. Keep the entire horizontal view inside
   // its two front corners, even on a wide display, rather than reveal the set edge.
-  const halfView = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
+  const halfView = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect / camera.zoom);
   const minHeading = Math.atan2(-3.94 - camera.position.x, -2.94 - camera.position.z) + halfView + 0.055;
   const maxHeading = Math.atan2(3.94 - camera.position.x, -2.94 - camera.position.z) - halfView - 0.055;
-  const centreHeading = THREE.MathUtils.clamp(baseHeading, minHeading, maxHeading);
+  const centreHeading = minHeading < maxHeading
+    ? THREE.MathUtils.clamp(baseHeading, minHeading, maxHeading) : (minHeading + maxHeading) / 2;
   const available = yaw < 0 ? centreHeading - minHeading : maxHeading - centreHeading;
   const fullSweep = THREE.MathUtils.degToRad(80);
   // Map the entire cursor travel into the available view: no abrupt hard stop
   // or unresponsive band of screen near the narrower side of the room.
-  const heading = centreHeading + yaw * Math.min(fullSweep, available) / fullSweep;
+  const heading = centreHeading + yaw * THREE.MathUtils.clamp(available,0,fullSweep) / fullSweep;
   const elevation = THREE.MathUtils.clamp(Math.asin(forward.y) + pitch, -1.1, 0.9);
   const direction = new THREE.Vector3(
     Math.sin(heading) * Math.cos(elevation),
@@ -352,6 +363,7 @@ function cursorViewPose() {
 }
 
 function withCursorView(action) {
+  if (flight) { camera.updateMatrixWorld(true); return action(); }
   const position = camera.position.clone();
   const quaternion = camera.quaternion.clone();
   const view = cursorViewPose();
@@ -403,19 +415,25 @@ function updateMonitorHit(event) {
   return hit;
 }
 
-// All camera motion is advanced by the same render loop. Continuously aiming
-// at the interpolated target avoids the old end-of-flight orientation snap.
-function flyTo(position, target, duration = 1100, onArrive) {
+// Interpolate the lens and orientation on the same timeline as the desktop.
+const lensShift = new THREE.Vector2();
+function flyTo(position, target, duration = 1100, onArrive, lens = {}) {
   if (!roomReady) return;
   pointerInput.clear();
   settleCursorView();
-  if (!flight) settleControls();
+  if (!flight && !reveal) settleControls();
   controls.enabled = false;
   enterDesktopButton.disabled = true;
   zoomGoal = null;
   setMonitorHover(false);
   flight = {
     start: performance.now(), duration: reducedMotion.matches ? 1 : duration,
+    fromReveal: reveal, toReveal: openingComputer ? 1 : 0,
+    fromZoom: camera.zoom, toZoom: lens.zoom ?? 1,
+    fromShift: lensShift.clone(), toShift: new THREE.Vector2(lens.shiftX ?? 0, lens.shiftY ?? 0),
+    fromOrientation: camera.quaternion.clone(),
+    toOrientation: new THREE.Quaternion().setFromRotationMatrix(
+      new THREE.Matrix4().lookAt(position, target, camera.up)),
     fromPosition: camera.position.clone(), fromTarget: controls.target.clone(),
     position: position.clone(), target: target.clone(), onArrive,
   };
@@ -424,12 +442,21 @@ function flyTo(position, target, duration = 1100, onArrive) {
 
 function advanceFlight(now) {
   const active = flight;
-  const eased = motionProgress(now, active.start, active.duration);
+  const eased = reducedMotion.matches ? 1 : motionProgress(now, active.start, active.duration);
   camera.position.lerpVectors(active.fromPosition, active.position, eased);
   controls.target.lerpVectors(active.fromTarget, active.target, eased);
-  camera.lookAt(controls.target);
+  camera.quaternion.slerpQuaternions(active.fromOrientation,active.toOrientation,eased);
+  // Ease in log focal length for a constant perceived zoom speed.
+  camera.zoom = active.fromZoom * (active.toZoom / active.fromZoom) ** eased;
+  lensShift.lerpVectors(active.fromShift,active.toShift,eased);
+  camera.updateProjectionMatrix();
+  camera.projectionMatrix.elements[8] += lensShift.x * camera.zoom;
+  camera.projectionMatrix.elements[9] += lensShift.y * camera.zoom;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  const t = reducedMotion.matches ? 1 : THREE.MathUtils.clamp((now-active.start)/active.duration,0,1);
+  revealDesktop(desktopReveal(t,active.fromReveal,active.toReveal));
   invalidate();
-  if (eased >= 1) {
+  if (eased >= 1 || t === 1) {
     flight = null;
     panAnchor = controls.target.clone();
     setOrbitLimits();
@@ -459,8 +486,9 @@ function rememberHome() {
 function goHome(duration = 1150) {
   if (!homePose || desktop.classList.contains('visible')) return;
   openingComputer = false;
+  document.body.classList.remove('entering-study');
   enterDesktopButton.disabled = false;
-  enterDesktopButton.textContent = 'Open computer ↗';
+  enterDesktopButton.textContent = 'Open computer';
   flyTo(homePose.position, homePose.target, duration, () => {
     status.textContent = 'Original view restored.';
   });
@@ -469,20 +497,20 @@ function goHome(duration = 1150) {
 function focusMonitor() {
   if (!roomReady || flight || !monitorScreen || enterDesktopButton.disabled
     || desktop.classList.contains('visible')) return;
-  returnView = { position: camera.position.clone(), target: controls.target.clone(), offset: cursorOffset.clone() };
+  returnView = { zoom: camera.zoom, position: camera.position.clone(), target: controls.target.clone(), offset: cursorOffset.clone() };
   settleCursorView();
-  if (!flight) settleControls();
+  settleControls();
   returnPose = { position: camera.position.clone(), target: controls.target.clone() };
   returnFocus = document.activeElement;
   enterDesktopButton.disabled = true;
   openingComputer = true;
-  enterDesktopButton.textContent = 'Opening…';
+  document.body.classList.add('entering-study');
   const bounds = new THREE.Box3().setFromObject(monitorScreen);
   const centre = bounds.getCenter(new THREE.Vector3());
   const size = bounds.getSize(new THREE.Vector3());
-  const back = camera.position.clone().sub(centre).normalize();
-  const position = centre.clone().addScaledVector(back, Math.max(size.x, size.y) * 1.15);
-  flyTo(position, centre, 1250, openDesktop);
+  const lens = screenLens(camera.position,centre,size,camera.fov,camera.aspect);
+  const straight = camera.position.clone().add(new THREE.Vector3(0,0,centre.z-camera.position.z));
+  flyTo(camera.position, straight, 1050, openDesktop, lens);
 }
 
 // Everything outside the window is huge and far away. Measuring the scene as a
@@ -613,7 +641,7 @@ function addExteriorPracticals(root, roomCenter) {
   moon.shadow.bias = -0.00008;
   moon.shadow.radius = 3;
   scene.add(moon, moon.target);
-  const nightAmbient = new THREE.AmbientLight(0x9cafca, 0.32);
+  const nightAmbient = new THREE.AmbientLight(0x88a8e8, 0.58);
   nightAmbient.layers.set(1);
   scene.add(nightAmbient);
 
@@ -653,7 +681,7 @@ function addLibraryPracticals(root) {
   if (shelf) {
     const bounds = new THREE.Box3().setFromObject(shelf);
     const center = bounds.getCenter(new THREE.Vector3());
-    area('InteriorShelfWash', 0xffc78f, 9.0, bounds.max.x - bounds.min.x, 0.12,
+    area('InteriorShelfWash', 0xffce99, 7.6, bounds.max.x - bounds.min.x, 0.12,
       center.clone().add(new THREE.Vector3(0, -0.065, -0.13)),
       center.clone().add(new THREE.Vector3(0, -0.9, 0.20)));
     // Preserve the warm glow along the wooden lip without the former hot spots.
@@ -669,7 +697,7 @@ function addLibraryPracticals(root) {
   if (desk) {
     const bounds = new THREE.Box3().setFromObject(desk);
     const center = bounds.getCenter(new THREE.Vector3());
-    area('InteriorDesktopBounce', 0xffd7af, 0.22, 2.2, 0.55,
+    area('InteriorDesktopBounce', 0xffd7af, 0.53, 2.2, 0.55,
       new THREE.Vector3(center.x, bounds.max.y + 0.14, center.z - 0.15),
       new THREE.Vector3(center.x, bounds.max.y + 1.1, center.z + 0.8));
   }
@@ -758,9 +786,9 @@ function showRoomError(err) {
 const roomLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 readRoomAsset(roomUrl, compressedRoomUrl, (event) => {
   if (event.lengthComputable && event.total) {
-    const percent = Math.min(99, Math.round(event.loaded / event.total * 100));
-    progress.value = percent;
-    loadingMessage.textContent = percent === 99 ? 'Adding the finishing touches…' : `Preparing your view · ${percent}%`;
+    const percent = Math.min(70, Math.round(event.loaded / event.total * 70));
+    if (progress.value !== percent) progress.value = percent;
+    if (loadingMessage.textContent !== 'Loading the study…') loadingMessage.textContent = 'Loading the study…';
   }
 }).then(bytes => roomLoader.parseAsync(bytes, '')).then(
   async (gltf) => {
@@ -818,8 +846,7 @@ readRoomAsset(roomUrl, compressedRoomUrl, (event) => {
       rememberHome();
       monitorScreen = findMonitorScreen(roomModel);
       if (monitorScreen?.material) {
-        monitorBaseMaterial = monitorScreen.material;
-        monitorScreen.material = monitorBaseMaterial.clone();
+        monitorScreen.material = monitorScreen.material.clone();
         // The screen is the focal point, so it stays lit rather than only
         // glowing on hover.
         monitorScreen.material.emissiveIntensity = LOOK.screen.emissive;
@@ -835,6 +862,14 @@ readRoomAsset(roomUrl, compressedRoomUrl, (event) => {
         monitorOutline.raycast = () => {};
         monitorOutline.renderOrder = 2;
         monitorScreen.add(monitorOutline);
+        screenGlow = new THREE.Mesh(monitorScreen.geometry, new THREE.MeshBasicMaterial({
+          color:0xabcfff,transparent:true,depthTest:false,depthWrite:false,
+          blending:THREE.AdditiveBlending,toneMapped:false,opacity:0
+        }));
+        monitorScreen.updateWorldMatrix(true,false);
+        screenGlow.applyMatrix4(monitorScreen.matrixWorld);
+        screenGlow.add(monitorOutline.clone());
+        screenOverlay.add(screenGlow);
       }
 
       const roomBounds = interiorBounds(roomModel);
@@ -871,16 +906,26 @@ readRoomAsset(roomUrl, compressedRoomUrl, (event) => {
         scene.add(shelfWash);
       }
 
+      finishStudy(roomModel,scene);
       const geometryBudget = await prepareStaticRoom(roomModel, isExterior);
       if (import.meta.env.DEV) console.info(`Static room meshes: ${geometryBudget.before} -> ${geometryBudget.after}`);
       roomModel.updateMatrixWorld(true);
       roomModel.traverse(object => { object.matrixAutoUpdate = false; object.matrixWorldAutoUpdate = false; });
-      progress.value = 99;
+      progress.value = 83;
       loadingMessage.textContent = 'Preparing a smooth first look…';
       await compileRoomLayers(renderer, scene, camera);
       exteriorRendered = false;
       renderer.shadowMap.autoUpdate = true;
       renderer.shadowMap.needsUpdate = true;
+      loadingMessage.textContent = 'Lighting the study…';
+      seat = await captureSeat(renderer,camera,coarsePointer.matches,drawRoom,
+        fraction => { progress.value = 85 + Math.round(fraction*14); });
+      if (seat && windowBounds) {
+        ivy = createIvy(windowBounds);
+        screenOverlay.add(ivy.root);
+      }
+      lastCanvasWidth = 0;
+      setSize();
       roomReady = true;
       controls.enabled = true;
       canvas.setAttribute('aria-busy', 'false');
@@ -897,8 +942,8 @@ readRoomAsset(roomUrl, compressedRoomUrl, (event) => {
 
 function queueZoom(delta, deltaMode = 0) {
   if (!roomReady || !controls.enabled || flight) return;
-  const distance = zoomGoal ?? camera.position.distanceTo(controls.target);
-  zoomGoal = zoomDistance(distance, delta, deltaMode, controls.minDistance, controls.maxDistance);
+  // Optical zoom preserves the seated viewpoint and its cached lighting.
+  zoomGoal = 1 / zoomDistance(1 / (zoomGoal ?? camera.zoom), delta, deltaMode, 1 / 1.48, 1 / .86);
   setMonitorHover(false);
   invalidate();
 }
@@ -913,7 +958,7 @@ canvas.addEventListener('pointerdown', (event) => {
   if (!activePointers.size) {
     pointerTravel = 0;
     multiTouchGesture = false;
-    dragOrigin = { x: event.clientX, y: event.clientY };
+    dragOrigin = { x: event.clientX, y: event.clientY, lookX: cursorOffset.x, lookY: cursorOffset.y };
     pointerDownHit = event.button === 0 && updateMonitorHit(event);
   }
   activePointers.add(event.pointerId);
@@ -932,17 +977,22 @@ canvas.addEventListener('pointermove', (event) => {
   // Mouse hover looks around without controls; a single-finger drag does the
   // same on touchscreens. Keep buttons, camera flights and multi-touch separate.
   const following = event.pointerType === 'touch'
-    ? activePointers.size === 1 && pointerTravel > 7
+    ? activePointers.size === 1 && !multiTouchGesture && pointerTravel > 7
     : activePointers.size === 0 && !reducedMotion.matches;
   if (following && roomReady && controls.enabled && !flight
     && !desktop.classList.contains('visible')) {
-    pointerInput.push(event.clientX, event.clientY);
+    if (event.pointerType === 'touch') {
+      const goal = dragLook(dragOrigin,event.clientX,event.clientY,canvasBounds);
+      cursorGoal.set(goal.x,goal.y);
+      invalidate();
+    } else pointerInput.push(event.clientX, event.clientY);
   }
   frameLoop?.wake();
 });
 function releasePointer(event) {
   activePointers.delete(event.pointerId);
   if (!activePointers.size) dragOrigin = null;
+  if (event.pointerType === 'touch') { lastHoverPointer = null; setMonitorHover(false); }
 }
 window.addEventListener('pointerup', releasePointer);
 window.addEventListener('pointercancel', (event) => { pointerInput.clear(); pointerDownHit = false; releasePointer(event); });
@@ -966,6 +1016,7 @@ document.querySelector('#retry-room').addEventListener('click', () => location.r
 
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
+    if (flight && !openingComputer) return;
     if (desktop.classList.contains('visible') || openingComputer) closeDesktop();
     else goHome();
     event.preventDefault();
@@ -981,7 +1032,7 @@ window.addEventListener('keydown', (event) => {
     }
     return;
   }
-  if (!roomReady || event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || event.target.isContentEditable) return;
+  if (!roomReady || flight || event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || event.target.isContentEditable) return;
   const key = event.key.toLowerCase();
   if (key === 'r') { goHome(); event.preventDefault(); }
   if (key === '+' || key === '=') { queueZoom(-100); event.preventDefault(); }
@@ -1036,6 +1087,28 @@ function applyPointerLook(x, y) {
   }
 }
 
+function drawRoom(view,width,height) {
+  renderer.clear(true, true, true);
+  const outside = windowScissor(windowBounds, view, width, height);
+  if (outside) {
+    renderer.setScissor(outside.x, outside.y, outside.width, outside.height);
+    renderer.setScissorTest(true);
+    fitWindowCamera(exteriorCamera, view, outside, width, height);
+    renderer.setViewport(outside.x, outside.y, outside.width, outside.height);
+    if (!exteriorRendered) renderer.shadowMap.needsUpdate = true;
+    try {
+      renderer.render(scene, exteriorCamera);
+      exteriorRendered = true;
+    } finally {
+      renderer.setViewport(0, 0, width, height);
+      renderer.setScissorTest(false);
+    }
+  }
+  view.layers.set(0);
+  renderer.render(scene, view);
+  renderer.shadowMap.autoUpdate = false;
+}
+
 function animate(now, dt) {
   if (document.hidden || desktop.classList.contains('visible')) return false;
   if (roomReady && controls.enabled && !flight) pointerInput.consume(applyPointerLook);
@@ -1043,11 +1116,11 @@ function animate(now, dt) {
   if (flight) advanceFlight(now);
   if (!flight && roomReady && !desktop.classList.contains('visible')) {
     if (zoomGoal !== null) {
-      const offset = camera.position.clone().sub(controls.target);
-      const distance = reducedMotion.matches ? zoomGoal
-        : THREE.MathUtils.lerp(offset.length(), zoomGoal, responseAt(8, dt));
-      const arrived = Math.abs(distance - zoomGoal) < 0.002;
-      camera.position.copy(controls.target).add(offset.setLength(arrived ? zoomGoal : distance));
+      const next = reducedMotion.matches ? zoomGoal :
+        THREE.MathUtils.lerp(camera.zoom,zoomGoal,responseAt(13,dt));
+      const arrived = Math.abs(next - zoomGoal) < .0002;
+      camera.zoom = arrived ? zoomGoal : next;
+      camera.updateProjectionMatrix();
       if (arrived) zoomGoal = null;
       invalidate();
     }
@@ -1089,8 +1162,8 @@ function animate(now, dt) {
   }
   hoverDirty = false;
   let monitorMoving = false;
-  if (monitorScreen?.material) {
-    const wanted = LOOK.screen.emissive * (isHoveringMonitor ? 2.25 : 1);
+  if (!seat && monitorScreen?.material) {
+    const wanted = LOOK.screen.emissive * (isHoveringMonitor ? 1.48 : 1);
     const material = monitorScreen.material;
     if (Math.abs(material.emissiveIntensity - wanted) > 0.001) {
       monitorMoving = true;
@@ -1100,7 +1173,7 @@ function animate(now, dt) {
     }
   }
   if (monitorOutline) {
-    const wanted = isHoveringMonitor ? .9 : 0;
+    const wanted = isHoveringMonitor ? .76 : 0;
     const material = monitorOutline.material;
     if (Math.abs(material.opacity - wanted) > .003) {
       monitorMoving = true;
@@ -1113,7 +1186,8 @@ function animate(now, dt) {
   const cameraMoving = !!flight || controlsMoving || zoomGoal !== null
     || cursorOffset.distanceToSquared(cursorGoal) > 0 || cursorVelocity.lengthSq() > 0;
   const moving = cameraMoving || monitorMoving;
-  const nextScale = motionQuality.sample(dt, cameraMoving);
+  const seated = seat && seat.matches(camera);
+  const nextScale = seated ? 1 : motionQuality.sample(dt, cameraMoving);
   if (Math.abs(nextScale - renderScale) > .001) {
     renderScale = nextScale;
     renderer.setPixelRatio(roomPixelRatio(lastCanvasWidth, lastCanvasHeight,
@@ -1125,30 +1199,22 @@ function animate(now, dt) {
   if (needsRender && !desktop.classList.contains('visible')) {
     const savedLayers = camera.layers.mask;
     withCursorView(() => {
-      renderer.clear(true, true, true);
-      const outside = windowScissor(windowBounds, camera, lastCanvasWidth, lastCanvasHeight);
-      if (outside) {
-        renderer.setScissor(outside.x, outside.y, outside.width, outside.height);
-        renderer.setScissorTest(true);
-        fitWindowCamera(exteriorCamera, camera, outside, lastCanvasWidth, lastCanvasHeight);
-        renderer.setViewport(outside.x, outside.y, outside.width, outside.height);
-        if (!exteriorRendered) renderer.shadowMap.needsUpdate = true;
-        try {
-          renderer.render(scene, exteriorCamera);
-          exteriorRendered = true;
-        } finally {
-          renderer.setViewport(0, 0, lastCanvasWidth, lastCanvasHeight);
-          renderer.setScissorTest(false);
+      if (seated) {
+        renderer.clear();
+        seat.render(camera);
+        ivy?.step(dt,moving,reducedMotion.matches);
+        if (screenGlow) {
+          screenGlow.visible = monitorOutline.visible;
+          screenGlow.material.opacity = monitorOutline.material.opacity * .085;
         }
-      }
-      camera.layers.set(0);
-      renderer.render(scene, camera);
+        renderer.render(screenOverlay,camera);
+      } else drawRoom(camera,lastCanvasWidth,lastCanvasHeight);
     });
     camera.layers.mask = savedLayers;
     if (roomReady) renderer.shadowMap.autoUpdate = false;
     needsRender = false;
   }
-  return moving || motionQuality.settling;
+  return moving || (!seated && motionQuality.settling);
 }
 
 frameLoop = createFrameLoop(animate);
