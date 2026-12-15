@@ -1,21 +1,21 @@
 {
-  "sourceCommit": "c30f047accd82f984169f4fac1810a7ef9f693fe",
-  "previousPagesCommit": "a19e900aee3d95ffea36ea27839a00bac327d762",
+  "sourceCommit": "64c8072aff3f7bd8241b8dee3921bf82f8de7399",
+  "previousPagesCommit": "e52962ce16af2c9724552575ba393d907d88daf8",
   "sourceDirectory": "room",
-  "builtAt": "2026-11-05T03:38:32.102470+00:00",
+  "builtAt": "2026-12-15T04:21:14.097356+00:00",
   "files": {
-    "profile.html": "2ba7d7f68c8e939c9ccd763d6c9d802eaadea953f67add704866b1a958fb7886",
-    "index.html": "a2ddaa8539ee166db82b2795aa9ddff405b89bd0f3d086db674edfaa0bd9ab29",
-    "assets/three-VIZQ3Jrw.js": "7da4722e008ae8dd82168272bc318837f259b29cb72f50280e31319efdcdc345",
-    "assets/room.glb-DkDG5amL.gz": "eb27029e0d4f4b4705fce959acc833b1649c0507605b933be06d042aeb7e2c0d",
-    "assets/room-DZV0F-tT.glb": "67e9446159ef67434106b0a04845394c191416270edea99b36323c5c0acaad11",
+    "assets/favicon-FujqvBKN.svg": "a6e5f3a495f1ed8d88ae349f76ef18b4326b20c9159eae93b534d53641859002",
     "assets/jason-portrait-CEbsmSKs.jpg": "76c2d7ccd2d37e0aac39f95ea7e29e9f7bc11aa4c39db247f066509890167947",
+    "assets/main-B0c4AClF.js": "599d2d54c806facc2a5b033d9f10062e20cfe94a18d3146dfab8d711b819e4c0",
+    "assets/portfolio-3AUe4gIV.css": "b2bd7c75f9440904f4d6d81dc2136bbdf0fe40ef5e1e4bafe3a4807a5651a26f",
+    "assets/portfolio-uPZpgTxO.js": "d2a32840421496e872ade591618d2fa5c33797605d1aec04301717e5a90757d0",
+    "assets/room-BwovpcDT.js": "ce212e2c01d06b0516fe042bcf911361535a54f2f56a4313aaa28b5b98f92833",
+    "assets/room-F7I7BHev.css": "e9031bb61a89d04bd47892639486deaaeb64b4cab25d2fa6b12eb881d31e5fd4",
+    "assets/study-DDO4FZ15.glb": "cc997cc048e764b101ed4e46144900a41d15c5192fa58b964edc66e0d9cef9e1",
+    "assets/study.glb-Du9RlWMC.gz": "e6ff12507ca146aaa94076b7ea2b90c43ef6a764ea746c671ab5ece2fc2c570a",
     "assets/terminal-BS0GtDVT.js": "99d9d7354602909726023fac1f03abbcdcd7b862afcd1a203525b64320b5489e",
-    "assets/main-NswMmTwh.js": "fa338949af51ba7b2d5668033f35803a8e0bb255277a7c6e3fa1b399dc76fbdc",
-    "assets/room-DfsgeEJj.js": "53bc7dd8717a480f9d99c1b0d699bf4000fe9d62c3cf1f33812a08e6bb195bf6",
-    "assets/portfolio-B-T98ZBR.css": "5615716a49cc028ed2007c3597a9bf5c76ee39b1b5909ebb789ff6a176e07b45",
-    "assets/room-Dq5nBc8V.css": "b795f6080f3cd6023faab637cf9a48a1c068c835d6bc0db999eb365e55f03f1d",
-    "assets/portfolio-BOVAOarG.js": "d2a32840421496e872ade591618d2fa5c33797605d1aec04301717e5a90757d0",
-    "assets/favicon-FujqvBKN.svg": "a6e5f3a495f1ed8d88ae349f76ef18b4326b20c9159eae93b534d53641859002"
+    "assets/three-BjpLFyIM.js": "91a9feed345557ef8aaffc1bb8e127d20d1afb5813254505afb54320c003c762",
+    "index.html": "75331c4376aeaabdca33b4b36d12f49de32e16024ea9755f19fc983942253e7a",
+    "profile.html": "1974decb5d94a7bd5e95d2bc507c3e63b4498fce72b2d550cadc2cdf01651a3b"
   }
 }
